@@ -286,7 +286,30 @@ public final class Names {
         quickSettings = "z"; quickSettingsBody = "y"; quickSettingsHost = "cb";
     }}.build();
 
-    private static final Names[] ALL = {V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
+    static final Names V1_5_3 = new Builder() {{
+        version = "1.5.3";
+        unit = "lu6"; fn0 = "v82"; fn1 = "w82"; modifier = "n44"; modifierCompanion = "k44";
+        composer = "bv0"; switchColors = "ic6"; shape = "yx5"; continuation = "sz0";
+        metaReader = "ie7"; sessionsReader = "iv3"; cctBackend = "x4"; cctUpload = "c";
+        cctRequest = "nj0"; cctResponse = "hm0"; crashWriter = "n05"; crashWriterMethod = "c";
+        aboutReader = "gx5"; switchCallback = "yl"; rowToggle = "sl";
+        themes = "ll6"; theme = "ue6"; themeChrome = "zn0";
+        conn = "g76"; connSocket = "D"; connCancel = "I"; connSuspend = "J"; connSuspendFn = "r56";
+        transportFactory = "vm"; directKind = -1; socketTransport = "d36";
+        formFields = "ya3"; formField = "m"; fieldRestart = "b23"; rows = "a55"; toggleRow = "d0";
+        graphicsLayerFloats = 5; graphicsLayerAlphaMask = 1 | 2 | 0x20 | 0x100 | 0x800 | 0x1000;
+        authRow = "c"; authOption = "b"; authEnum = "y30"; transportEnum = "lw0";
+        transportPickerOwner = "sr0"; transportPicker = "b";
+        clipOwner = "wz0"; clip = "H"; borderOwner = "ya3"; border = "Y"; rectShapeOwner = "wq";
+        rectShape = "B"; roundedOwner = "fj5"; rounded = "b"; spOwner = "j05"; sp = "v";
+        switchColorsOwner = "rt4"; switchColorsFn = "c"; fontWeight = "f52"; fontFamily = "a42";
+        textDecoration = "mi6"; textAlign = "fi6"; textStyle = "bl6"; text = "gk6"; colors = "th4";
+        profile = "w23"; menu = "ud4"; menuRow = "r"; menuItems = "p";
+        session = "f"; sessionParams = 38; switcher = "j0"; switcherNoteArg = true;
+        quickSettings = "z"; quickSettingsBody = "y"; quickSettingsHost = "pb";
+    }}.build();
+
+    private static final Names[] ALL = {V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
 
     public static Names detect(ClassLoader cl) {
         for (Names n : ALL) {
