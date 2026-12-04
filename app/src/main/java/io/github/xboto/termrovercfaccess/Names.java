@@ -22,12 +22,16 @@ public final class Names {
     public final String cctBackend;
     public final String cctUpload;
     public final String cctRequest;
+    public final String cctRequestUrlField;
     public final String cctResponse;
     public final String crashWriter;
     public final String crashWriterMethod;
     public final String aboutReader;
+    public final String aboutReaderMethod;
     public final String switchCallback;
     public final String rowToggle;
+    public final int telemetrySwitchKind;
+    public final int telemetryRowKind;
 
     public final String themes;
     public final String theme;
@@ -96,9 +100,16 @@ public final class Names {
         modifierCompanion = b.modifierCompanion; composer = b.composer;
         switchColors = b.switchColors; shape = b.shape; continuation = b.continuation;
         metaReader = b.metaReader; sessionsReader = b.sessionsReader; cctBackend = b.cctBackend;
-        cctUpload = b.cctUpload; cctRequest = b.cctRequest; cctResponse = b.cctResponse;
+        cctUpload = b.cctUpload; cctRequest = b.cctRequest;
+        cctRequestUrlField = b.cctRequestUrlField;
+        cctResponse = b.cctResponse;
         crashWriter = b.crashWriter; crashWriterMethod = b.crashWriterMethod;
-        aboutReader = b.aboutReader; switchCallback = b.switchCallback; rowToggle = b.rowToggle;
+        aboutReader = b.aboutReader;
+
+        aboutReaderMethod = b.aboutReaderMethod;
+        switchCallback = b.switchCallback; rowToggle = b.rowToggle;
+        telemetrySwitchKind = b.telemetrySwitchKind;
+        telemetryRowKind = b.telemetryRowKind;
         themes = b.themes; theme = b.theme; themeChrome = b.themeChrome;
         conn = b.conn; connSocket = b.connSocket; connCancel = b.connCancel;
         connSuspend = b.connSuspend; connSuspendFn = b.connSuspendFn;
@@ -309,7 +320,32 @@ public final class Names {
         quickSettings = "z"; quickSettingsBody = "y"; quickSettingsHost = "pb";
     }}.build();
 
-    private static final Names[] ALL = {V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
+    static final Names V1_6_0 = new Builder() {{
+        version = "1.6.0";
+        unit = "yz6"; fn0 = "gd2"; fn1 = "hd2"; modifier = "x84"; modifierCompanion = "u84";
+        composer = "fz0"; switchColors = "oh6"; shape = "i36"; continuation = "x31";
+        metaReader = "dl7"; sessionsReader = "oz3"; cctBackend = "x4"; cctUpload = "c";
+        cctRequest = "ky5"; cctRequestUrlField = "q"; cctResponse = "hq0";
+        crashWriter = "g35"; crashWriterMethod = "d";
+        aboutReader = "l26"; aboutReaderMethod = "e"; switchCallback = "tp"; rowToggle = "np";
+        telemetrySwitchKind = 2; telemetryRowKind = 8;
+        themes = "tq6"; theme = "ak6"; themeChrome = "as0";
+        conn = "lc6"; connSocket = "D"; connCancel = "I"; connSuspend = "J"; connSuspendFn = "wa6";
+        transportFactory = "qq"; directKind = -1; socketTransport = "m86";
+        formFields = "x68"; formField = "u"; fieldRestart = "l63"; rows = "s45"; toggleRow = "h0";
+        graphicsLayerFloats = 5; graphicsLayerAlphaMask = 1 | 2 | 0x20 | 0x100 | 0x800 | 0x1000;
+        authRow = "k"; authOption = "j"; authEnum = "t70"; transportEnum = "q01";
+        transportPickerOwner = "l17"; transportPicker = "f";
+        clipOwner = "zi0"; clip = "y"; borderOwner = "gf3"; border = "i"; rectShapeOwner = "x68";
+        rectShape = "f"; roundedOwner = "ho5"; rounded = "b"; spOwner = "xg5"; sp = "g";
+        switchColorsOwner = "ba5"; switchColorsFn = "d"; fontWeight = "q92"; fontFamily = "l82";
+        textDecoration = "un6"; textAlign = "nn6"; textStyle = "jq6"; text = "op6"; colors = "fm4";
+        profile = "j73"; menu = "k61"; menuRow = "o"; menuItems = "m";
+        session = "f"; sessionParams = 38; switcher = "n0"; switcherNoteArg = true;
+        quickSettings = "A"; quickSettingsBody = "z"; quickSettingsHost = "qb";
+    }}.build();
+
+    private static final Names[] ALL = {V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
 
     public static Names detect(ClassLoader cl) {
         for (Names n : ALL) {
@@ -336,19 +372,28 @@ public final class Names {
 
     private static class Builder {
         String version, unit, fn0, fn1, modifier, modifierCompanion, composer, switchColors, shape,
-                continuation, metaReader, sessionsReader, cctBackend, cctUpload, cctRequest, cctResponse,
-                crashWriter, crashWriterMethod, aboutReader, switchCallback, rowToggle, themes, theme,
-                themeChrome, conn, connSocket, connCancel, connSuspend, connSuspendFn, transportFactory,
-                socketTransport, formFields, formField, fieldRestart, rows, toggleRow, authRow, authOption,
-                authEnum, transportEnum, transportPickerOwner, transportPicker, clipOwner, clip,
-                borderOwner, border, rectShapeOwner, rectShape, roundedOwner, rounded, spOwner, sp,
-                switchColorsOwner, switchColorsFn, fontWeight, fontFamily, textDecoration, textAlign,
-                textStyle, text, colors, profile, menu, menuRow, menuItems, session, switcher, note, popup,
-                quickSettings, quickSettingsBody, quickSettingsHost;
+                continuation, metaReader, sessionsReader, cctBackend, cctUpload, cctRequest,
+                cctResponse,
+                crashWriter, crashWriterMethod, aboutReader, switchCallback, rowToggle,
+                themes, theme, themeChrome, conn, connSocket, connCancel, connSuspend, connSuspendFn,
+                transportFactory, socketTransport, formFields, formField, fieldRestart, rows, toggleRow,
+                authRow, authOption, authEnum, transportEnum, transportPickerOwner, transportPicker,
+                clipOwner, clip, borderOwner, border, rectShapeOwner, rectShape, roundedOwner, rounded,
+                spOwner, sp, switchColorsOwner, switchColorsFn, fontWeight, fontFamily, textDecoration,
+                textAlign, textStyle, text, colors, profile, menu, menuRow, menuItems, session, switcher,
+                note, popup, quickSettings, quickSettingsBody, quickSettingsHost;
+
+        String aboutReaderMethod = "d";
+        String cctRequestUrlField = "p";
+        int telemetrySwitchKind = 1;
+        int telemetryRowKind = 7;
         int directKind, graphicsLayerFloats, graphicsLayerAlphaMask, sessionParams;
         boolean switcherNoteArg;
 
         Names build() {
+            if (aboutReaderMethod == null || aboutReaderMethod.isEmpty()) {
+                throw new IllegalStateException("aboutReaderMethod required for " + version);
+            }
             return new Names(this);
         }
     }

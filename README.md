@@ -10,7 +10,8 @@ A [Vector](https://github.com/JingMatrix/Vector) / libxposed module for [TermRov
 ## Requirements
 
 - Android arm64 with Vector (API 102) or a compatible framework
-- TermRover 1.3.1 – 1.5.3
+- TermRover 1.3.1 – 1.6.0
+- Bundled cloudflared 2026.12.0 (linux-arm64)
 - Module scope: `sh.termrover.app`
 
 ## Installation

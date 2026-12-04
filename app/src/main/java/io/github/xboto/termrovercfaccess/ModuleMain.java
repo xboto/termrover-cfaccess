@@ -179,15 +179,18 @@ public class ModuleMain extends XposedModule {
             Class<?> reader = Class.forName(n.metaReader, false, cl);
 
             Method s = null;
-            for (String name : new String[]{"S", "V"}) {
+            for (String name : new String[]{"S", "V", "W"}) {
                 try {
-                    s = reader.getDeclaredMethod(name, String.class);
-                    break;
+                    Method cand = reader.getDeclaredMethod(name, String.class);
+                    if (cand.getReturnType() == Boolean.class) {
+                        s = cand;
+                        break;
+                    }
                 } catch (NoSuchMethodException ignored) {
                 }
             }
             if (s == null) {
-                throw new NoSuchMethodException(n.metaReader + ".S|V(String)");
+                throw new NoSuchMethodException(n.metaReader + ".S|V|W(String)Boolean");
             }
             final String hooked = s.getName();
             hook(s).intercept(chain -> {
@@ -227,13 +230,14 @@ public class ModuleMain extends XposedModule {
             Class<?> response = Class.forName(n.cctResponse, false, cl);
             Constructor<?> responseCtor = response.getDeclaredConstructor(
                     int.class, URL.class, long.class, String.class);
-            Field pField = request.getField("p");
+
+            Field urlField = request.getField(n.cctRequestUrlField);
             hook(e).intercept(chain -> {
                 Object req = chain.getArg(0);
                 URL url = null;
                 if (req != null) {
                     try {
-                        Object p = pField.get(req);
+                        Object p = urlField.get(req);
                         if (p instanceof URL) {
                             url = (URL) p;
                         }
@@ -247,7 +251,8 @@ public class ModuleMain extends XposedModule {
                 return chain.proceed();
             });
             cctHooked.set(true);
-            log(Log.INFO, TAG, "hooked " + n.cctBackend + "." + n.cctUpload + " (CctTransportBackend)");
+            log(Log.INFO, TAG, "hooked " + n.cctBackend + "." + n.cctUpload
+                    + " (CctTransportBackend; urlField=" + n.cctRequestUrlField + ")");
         } catch (Throwable t) {
             log(Log.ERROR, TAG, "CCT hook failed", t);
         }
@@ -524,11 +529,13 @@ public class ModuleMain extends XposedModule {
         try {
 
             Class<?> reader = Class.forName(n.aboutReader, false, cl);
-            Method d = reader.getDeclaredMethod("d", Context.class);
+            Method d = reader.getDeclaredMethod(n.aboutReaderMethod, Context.class);
             hook(d).intercept(chain -> Boolean.FALSE);
-            log(Log.INFO, TAG, "hooked " + n.aboutReader + ".d → telemetry always false");
+            log(Log.INFO, TAG, "hooked " + n.aboutReader + "." + n.aboutReaderMethod
+                    + " → telemetry always false");
         } catch (Throwable t) {
-            log(Log.WARN, TAG, n.aboutReader + ".d hook skipped: " + t.getMessage());
+            log(Log.WARN, TAG, n.aboutReader + "." + n.aboutReaderMethod
+                    + " hook skipped: " + t.getMessage());
         }
 
         try {
@@ -548,6 +555,7 @@ public class ModuleMain extends XposedModule {
         Object unit = unit(cl, n);
         try {
 
+            final int switchKind = n.telemetrySwitchKind;
             Class<?> cb = Class.forName(n.switchCallback, false, cl);
             Method cbInvoke = cb.getDeclaredMethod("invoke", Object.class);
             Field cbKind = cb.getDeclaredField("o");
@@ -556,19 +564,21 @@ public class ModuleMain extends XposedModule {
             cbState.setAccessible(true);
             hook(cbInvoke).intercept(chain -> {
                 Object thiz = chain.getThisObject();
-                if (thiz != null && cbKind.getByte(thiz) == 1) {
+                if (thiz != null && cbKind.getByte(thiz) == switchKind) {
                     forceMutableStateFalse(cbState.get(thiz));
                     return unit;
                 }
                 return chain.proceed();
             });
-            log(Log.INFO, TAG, "hooked " + n.switchCallback + ".invoke (telemetry switch)");
+            log(Log.INFO, TAG, "hooked " + n.switchCallback + ".invoke (telemetry switch kind="
+                    + switchKind + ")");
         } catch (Throwable t) {
             log(Log.WARN, TAG, n.switchCallback + ".invoke hook skipped: " + t.getMessage());
         }
 
         try {
 
+            final int rowKindVal = n.telemetryRowKind;
             Class<?> row = Class.forName(n.rowToggle, false, cl);
             Method rowInvoke = row.getDeclaredMethod("invoke");
             Field rowKind = row.getDeclaredField("o");
@@ -576,13 +586,14 @@ public class ModuleMain extends XposedModule {
             Field rowState = mutableStateField(row);
             hook(rowInvoke).intercept(chain -> {
                 Object thiz = chain.getThisObject();
-                if (thiz != null && rowKind.getByte(thiz) == 7) {
+                if (thiz != null && rowKind.getByte(thiz) == rowKindVal) {
                     forceMutableStateFalse(rowState.get(thiz));
                     return unit;
                 }
                 return chain.proceed();
             });
-            log(Log.INFO, TAG, "hooked " + n.rowToggle + ".invoke (telemetry row)");
+            log(Log.INFO, TAG, "hooked " + n.rowToggle + ".invoke (telemetry row kind="
+                    + rowKindVal + ")");
         } catch (Throwable t) {
             log(Log.WARN, TAG, n.rowToggle + ".invoke hook skipped: " + t.getMessage());
         }
@@ -596,12 +607,14 @@ public class ModuleMain extends XposedModule {
             Class<?> composer = Class.forName(n.composer, false, cl);
             Method sw = switchCls.getDeclaredMethod(
                     "a", boolean.class, fn1, modifier, boolean.class, colors, composer, int.class, int.class);
+            final int switchKind = n.telemetrySwitchKind;
             Class<?> cb = Class.forName(n.switchCallback, false, cl);
             Field cbKind = cb.getDeclaredField("o");
             cbKind.setAccessible(true);
             hook(sw).intercept(chain -> {
                 Object onChange = chain.getArg(1);
-                if (onChange != null && cb.isInstance(onChange) && cbKind.getByte(onChange) == 1) {
+                if (onChange != null && cb.isInstance(onChange)
+                        && cbKind.getByte(onChange) == switchKind) {
                     if (telemetrySwitchLogged.compareAndSet(false, true)) {
                         log(Log.INFO, TAG, "telemetry Switch forced OFF+disabled");
                     }

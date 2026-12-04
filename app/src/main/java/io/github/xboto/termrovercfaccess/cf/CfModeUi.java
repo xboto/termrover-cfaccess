@@ -35,6 +35,7 @@ final class CfModeUi {
     private final Map<Object, Object> sessionCache = new WeakHashMap<>();
     private final AtomicBoolean authFixPending = new AtomicBoolean();
     private final AtomicBoolean transportFixPending = new AtomicBoolean();
+    private final AtomicBoolean menuItemsHit = new AtomicBoolean();
 
     private int dimText;
 
@@ -371,9 +372,14 @@ final class CfModeUi {
             Class<?> transportCls = sshT.getClass();
             Class<?> composerCls = Class.forName(n.composer, false, cl);
             Class<?> menuCls = Class.forName(n.menu, false, cl);
-            Method row = menuCls.getDeclaredMethod(n.menuRow, profileCls, fn1Cls, fn0Cls, fn0Cls, boolean.class, fn0Cls, fn0Cls, composerCls, int.class);
-            Method items = menuCls.getDeclaredMethod(n.menuItems, transportCls, boolean.class, fn1Cls, fn0Cls, fn0Cls, boolean.class,
-                    fn0Cls, fn0Cls, composerCls, int.class);
+
+            Method row = findMenuMethod(menuCls, n.menuRow, profileCls, fn1Cls, composerCls, true);
+
+            Method items = findMenuMethod(menuCls, n.menuItems, transportCls, fn1Cls, composerCls, false);
+            if (row == null || items == null) {
+                throw new NoSuchMethodException(n.menu + "." + n.menuRow + "/" + n.menuItems
+                        + " arity not found (row=" + row + " items=" + items + ")");
+            }
 
             xp.hook(row).intercept(chain -> {
                 Object profile = chain.getArg(0);
@@ -389,14 +395,47 @@ final class CfModeUi {
 
             xp.hook(items).intercept(chain -> {
                 if (!isMenuBlock(chain.getArg(2))) return chain.proceed();
+                if (menuItemsHit.compareAndSet(false, true)) {
+                    xp.log(Log.INFO, TAG, "menu items: hiding Connect with Mosh (cf: mark hit)");
+                }
                 Object[] args = chain.getArgs().toArray();
                 args[1] = false;
                 return chain.proceed(args);
             });
-            xp.log(Log.INFO, TAG, "hooked " + n.menu + "." + n.menuRow + "/" + n.menuItems + " (Connect with Mosh hidden on cf: hosts)");
+            xp.log(Log.INFO, TAG, "hooked " + n.menu + "." + n.menuRow + "/" + n.menuItems
+                    + " (Connect with Mosh hidden on cf: hosts; rowArity="
+                    + row.getParameterCount() + " itemsArity=" + items.getParameterCount() + ")");
         } catch (Throwable t) {
             xp.log(Log.ERROR, TAG, "Cloudflare Access: menu Mosh lock unavailable", t);
         }
+    }
+
+    private static Method findMenuMethod(Class<?> menuCls, String name, Class<?> first,
+            Class<?> fn1Cls, Class<?> composerCls, boolean row) throws NoSuchMethodException {
+        Method found = null;
+        for (Method m : menuCls.getDeclaredMethods()) {
+            if (!m.getName().equals(name)) {
+                continue;
+            }
+            Class<?>[] p = m.getParameterTypes();
+            int n = p.length;
+            boolean arityOk = row ? (n == 9 || n == 11) : (n == 10 || n == 12);
+            if (!arityOk || p[n - 2] != composerCls || p[n - 1] != int.class) {
+                continue;
+            }
+            boolean prefixOk = row
+                    ? (p[0] == first && p[1] == fn1Cls)
+                    : (p[0] == first && p[1] == boolean.class && p[2] == fn1Cls);
+            if (!prefixOk) {
+                continue;
+            }
+            if (found != null) {
+                throw new NoSuchMethodException(menuCls.getName() + "." + name
+                        + " ambiguous (" + found.getParameterCount() + " vs " + n + ")");
+            }
+            found = m;
+        }
+        return found;
     }
 
     private Object gate(Object onSelect) {
