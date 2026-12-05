@@ -22,8 +22,6 @@ final class CfFormUi {
     private static final String SUB_OFF = "Off — connects directly.";
     private static final float PORT_ALPHA = 0.38f;
 
-    private static final int MODIFIER_DEFAULT = 64;
-
     private final XposedInterface xp;
     private final AtomicBoolean hooked = new AtomicBoolean();
     private final ThreadLocal<int[]> restartDepth = ThreadLocal.withInitial(() -> new int[1]);
@@ -37,6 +35,8 @@ final class CfFormUi {
     private Method graphicsLayer;
     private int graphicsLayerFloats;
     private int alphaOnlyMask;
+    private int labelArg, valueArg, onChangeArg, modifierArg, composerArg, defaultsArg;
+    private int modifierDefaultMask;
 
     CfFormUi(XposedInterface xp) {
         this.xp = xp;
@@ -77,8 +77,14 @@ final class CfFormUi {
             Class<?> composer = Class.forName(n.composer, false, cl);
             Class<?> modifier = Class.forName(n.modifier, false, cl);
             fn1Cls = Class.forName(n.fn1, false, cl);
-            Method field = forms.getDeclaredMethod(n.formField, String.class, String.class, fn1Cls,
-                    String.class, boolean.class, modifier, composer, int.class, int.class);
+            labelArg = n.formLabelArg;
+            valueArg = n.formValueArg;
+            onChangeArg = n.formOnChangeArg;
+            modifierArg = n.formModifierArg;
+            composerArg = n.formComposerArg;
+            defaultsArg = n.formDefaultsArg;
+            modifierDefaultMask = n.formModifierDefaultMask;
+            Method field = resolveFormField(forms, n.formField, fn1Cls, modifier, composer);
             Method restart = Class.forName(n.fieldRestart, false, cl)
                     .getDeclaredMethod("invoke", Object.class, Object.class);
             toggleRow = Class.forName(n.rows, false, cl)
@@ -110,7 +116,7 @@ final class CfFormUi {
             try {
                 xp.hook(field).intercept(chain -> {
                     if (restartDepth.get()[0] > 0) return chain.proceed();
-                    Object label = chain.getArg(0);
+                    Object label = chain.getArg(labelArg);
                     if ("Host".equals(label)) return onHost(chain);
                     if ("Port".equals(label)) return onPort(chain);
                     if ("User".equals(label)) return onUser(chain);
@@ -127,6 +133,31 @@ final class CfFormUi {
             return;
         }
         installRowStyle(cl, n);
+    }
+
+    private static Method resolveFormField(Class<?> forms, String name, Class<?> fn1, Class<?> modifier,
+            Class<?> composer) throws NoSuchMethodException {
+        NoSuchMethodException last = null;
+        for (Method m : forms.getDeclaredMethods()) {
+            if (!name.equals(m.getName()) || m.getReturnType() != void.class) continue;
+            Class<?>[] p = m.getParameterTypes();
+            try {
+                if (p.length == 9 && p[0] == String.class && p[1] == String.class && p[2] == fn1
+                        && p[3] == String.class && p[4] == boolean.class && p[5] == modifier
+                        && p[6] == composer) {
+                    return m;
+                }
+                if (p.length >= 14 && p[0] == String.class && p[1] == fn1 && p[2] == modifier
+                        && p[3] == String.class && p[4] == String.class
+                        && p[p.length - 4] == composer) {
+                    return m;
+                }
+            } catch (Throwable t) {
+                last = new NoSuchMethodException(forms.getName() + "." + name + ": " + t);
+            }
+        }
+        if (last != null) throw last;
+        throw new NoSuchMethodException(forms.getName() + "." + name + " formField signature");
     }
 
     private void installRowStyle(ClassLoader cl, Names n) {
@@ -153,9 +184,14 @@ final class CfFormUi {
             rectField.setAccessible(true);
             Object rect = rectField.get(null);
             Method sp = Class.forName(n.spOwner, false, cl).getDeclaredMethod(n.sp, int.class);
-            Method switchColors = Class.forName(n.switchColorsOwner, false, cl).getDeclaredMethod(
-                    n.switchColorsFn, long.class, long.class, long.class, long.class, long.class, long.class,
-                    composerCls, int.class);
+
+            Method switchColors = null;
+            if (n.switchColorsOwner != null && !n.switchColorsOwner.isEmpty()
+                    && n.switchColorsFn != null && !n.switchColorsFn.isEmpty()) {
+                switchColors = Class.forName(n.switchColorsOwner, false, cl).getDeclaredMethod(
+                        n.switchColorsFn, long.class, long.class, long.class, long.class, long.class, long.class,
+                        composerCls, int.class);
+            }
             Object semiBold = Class.forName(n.fontWeight, false, cl).getField("x").get(null);
             Method text = TextFn.find(cl, n);
             Object modifierCompanion = Class.forName(n.modifierCompanion, false, cl).getField("a").get(null);
@@ -167,9 +203,10 @@ final class CfFormUi {
             Method siK = colorsCls.getDeclaredMethod("k");
             Method textFn = text;
             for (Method m : new Method[]{width, fillWidth, padHV, padAll, padSides, clip, background,
-                    border, rounded, sp, switchColors, textFn, siK, toggleRow, graphicsLayer}) {
+                    border, rounded, sp, textFn, siK, toggleRow, graphicsLayer}) {
                 m.setAccessible(true);
             }
+            if (switchColors != null) switchColors.setAccessible(true);
             for (Method m : colors) m.setAccessible(true);
 
             ThreadLocal<boolean[]> row = ThreadLocal.withInitial(() -> new boolean[2]);
@@ -209,18 +246,21 @@ final class CfFormUi {
                 return chain.getArg(0);
             });
 
-            xp.hook(switchColors).intercept(chain -> {
-                if (!row.get()[0]) return chain.proceed();
-                Object[] a = chain.getArgs().toArray();
-                a[0] = colors[3].invoke(null);
-                a[1] = colors[4].invoke(null);
-                a[2] = colors[4].invoke(null);
-                a[3] = colors[5].invoke(null);
-                a[4] = colors[2].invoke(null);
-                a[5] = colors[1].invoke(null);
-                a[7] = 65416;
-                return chain.proceed(a);
-            });
+            if (switchColors != null) {
+                Method sc = switchColors;
+                xp.hook(sc).intercept(chain -> {
+                    if (!row.get()[0]) return chain.proceed();
+                    Object[] a = chain.getArgs().toArray();
+                    a[0] = colors[3].invoke(null);
+                    a[1] = colors[4].invoke(null);
+                    a[2] = colors[4].invoke(null);
+                    a[3] = colors[5].invoke(null);
+                    a[4] = colors[2].invoke(null);
+                    a[5] = colors[1].invoke(null);
+                    a[7] = 65416;
+                    return chain.proceed(a);
+                });
+            }
 
             xp.hook(textFn).intercept(chain -> {
                 if (!LABEL.equals(chain.getArg(0))) return chain.proceed();
@@ -248,14 +288,14 @@ final class CfFormUi {
     }
 
     private Object onHost(XposedInterface.Chain chain) throws Throwable {
-        String value = (String) chain.getArg(1);
-        Object setter = chain.getArg(2);
+        String value = (String) chain.getArg(valueArg);
+        Object setter = chain.getArg(onChangeArg);
         lastHost = value;
         lastHostSetter = setter;
         if (!hasMarker(value) || setter == null) return chain.proceed();
         Object[] args = chain.getArgs().toArray();
-        args[1] = stripMarker(value);
-        args[2] = fn(arg -> {
+        args[valueArg] = stripMarker(value);
+        args[onChangeArg] = fn(arg -> {
             String typed = arg instanceof String ? (String) arg : String.valueOf(arg);
             invokeFn(setter, "cf:" + stripMarker(typed));
         });
@@ -265,11 +305,11 @@ final class CfFormUi {
     private Object onPort(XposedInterface.Chain chain) throws Throwable {
         if (!hasMarker(lastHost)) return chain.proceed();
         Object[] args = chain.getArgs().toArray();
-        args[1] = PORT_OFF;
-        args[2] = fn(arg -> { });
-        int defaults = (Integer) args[8];
-        if ((defaults & MODIFIER_DEFAULT) == 0 && args[5] != null) {
-            args[5] = graphicsLayer.invoke(null, alphaLayerArgs(args[5]));
+        args[valueArg] = PORT_OFF;
+        args[onChangeArg] = fn(arg -> { });
+        int defaults = (Integer) args[defaultsArg];
+        if ((defaults & modifierDefaultMask) == 0 && args[modifierArg] != null) {
+            args[modifierArg] = graphicsLayer.invoke(null, alphaLayerArgs(args[modifierArg]));
         }
         return chain.proceed(args);
     }
@@ -284,7 +324,7 @@ final class CfFormUi {
                 invokeFn(setter, want ? "cf:" + base : base);
             });
             try {
-                toggleRow.invoke(null, LABEL, on, toggle, chain.getArg(6), 6);
+                toggleRow.invoke(null, LABEL, on, toggle, chain.getArg(composerArg), 6);
             } catch (InvocationTargetException e) {
                 throw e.getCause() != null ? e.getCause() : e;
             }

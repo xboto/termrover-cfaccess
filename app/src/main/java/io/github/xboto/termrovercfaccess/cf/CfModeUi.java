@@ -288,13 +288,13 @@ final class CfModeUi {
     private void installForm(ClassLoader cl, Names n) {
         try {
             Class<?> composerCls = Class.forName(n.composer, false, cl);
-            Class<?> formFieldsCls = Class.forName(n.formFields, false, cl);
+            Class<?> authOwnerCls = Class.forName(n.authOwner, false, cl);
             Class<?> authCls = Class.forName(n.authEnum, false, cl);
             authKey = staticField(authCls, "p");
             authTailscale = staticField(authCls, "q");
             Class<?> transportCls = sshT.getClass();
-            Method authRow = formFieldsCls.getDeclaredMethod(n.authRow, authCls, fn1Cls, composerCls, int.class);
-            Method authOpt = formFieldsCls.getDeclaredMethod(n.authOption, String.class, authCls, authCls, fn1Cls, composerCls, int.class);
+            Method authRow = authOwnerCls.getDeclaredMethod(n.authRow, authCls, fn1Cls, composerCls, int.class);
+            Method authOpt = authOwnerCls.getDeclaredMethod(n.authOption, String.class, authCls, authCls, fn1Cls, composerCls, int.class);
             Method transport = Class.forName(n.transportPickerOwner, false, cl)
                     .getDeclaredMethod(n.transportPicker, transportCls, boolean.class, fn1Cls, composerCls, int.class);
 
@@ -343,7 +343,7 @@ final class CfModeUi {
                 args[1] = false;
                 return chain.proceed(args);
             });
-            xp.log(Log.INFO, TAG, "hooked " + n.formFields + "." + n.authRow + "/" + n.authOption + " + "
+            xp.log(Log.INFO, TAG, "hooked " + n.authOwner + "." + n.authRow + "/" + n.authOption + " + "
                     + n.transportPickerOwner + "." + n.transportPicker
                     + " (Access hosts use SSH key auth and SSH transport)");
         } catch (Throwable t) {

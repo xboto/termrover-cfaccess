@@ -49,10 +49,20 @@ public final class Names {
     public final String formFields;
     public final String formField;
     public final String fieldRestart;
+
+    public final int formLabelArg;
+    public final int formValueArg;
+    public final int formOnChangeArg;
+    public final int formModifierArg;
+    public final int formComposerArg;
+    public final int formDefaultsArg;
+
+    public final int formModifierDefaultMask;
     public final String rows;
     public final String toggleRow;
     public final int graphicsLayerFloats;
     public final int graphicsLayerAlphaMask;
+    public final String authOwner;
     public final String authRow;
     public final String authOption;
     public final String authEnum;
@@ -116,8 +126,13 @@ public final class Names {
         transportFactory = b.transportFactory; directKind = b.directKind;
         socketTransport = b.socketTransport;
         formFields = b.formFields; formField = b.formField; fieldRestart = b.fieldRestart;
+        formLabelArg = b.formLabelArg; formValueArg = b.formValueArg;
+        formOnChangeArg = b.formOnChangeArg; formModifierArg = b.formModifierArg;
+        formComposerArg = b.formComposerArg; formDefaultsArg = b.formDefaultsArg;
+        formModifierDefaultMask = b.formModifierDefaultMask;
         rows = b.rows; toggleRow = b.toggleRow; graphicsLayerFloats = b.graphicsLayerFloats;
         graphicsLayerAlphaMask = b.graphicsLayerAlphaMask;
+        authOwner = b.authOwner;
         authRow = b.authRow; authOption = b.authOption; authEnum = b.authEnum;
         transportEnum = b.transportEnum; transportPickerOwner = b.transportPickerOwner;
         transportPicker = b.transportPicker;
@@ -345,7 +360,37 @@ public final class Names {
         quickSettings = "A"; quickSettingsBody = "z"; quickSettingsHost = "qb";
     }}.build();
 
-    private static final Names[] ALL = {V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
+    static final Names V1_6_1 = new Builder() {{
+        version = "1.6.1";
+        unit = "yz6"; fn0 = "nd2"; fn1 = "od2"; modifier = "z84"; modifierCompanion = "w84";
+        composer = "uy0"; switchColors = "kh6"; shape = "d36"; continuation = "m31";
+        metaReader = "dl7"; sessionsReader = "oz3"; cctBackend = "x4"; cctUpload = "c";
+        cctRequest = "ky5"; cctRequestUrlField = "q"; cctResponse = "cq0";
+        crashWriter = "tg5"; crashWriterMethod = "a";
+        aboutReader = "i26"; aboutReaderMethod = "e"; switchCallback = "np"; rowToggle = "hp";
+        telemetrySwitchKind = 2; telemetryRowKind = 8;
+        themes = "mq6"; theme = "wj6"; themeChrome = "vr0";
+        conn = "gc6"; connSocket = "D"; connCancel = "I"; connSuspend = "J"; connSuspendFn = "ra6";
+        transportFactory = "kq"; directKind = -1; socketTransport = "h86";
+        formFields = "gf1"; formField = "n"; fieldRestart = "ve1";
+        formLabelArg = 3; formValueArg = 0; formOnChangeArg = 1; formModifierArg = 2;
+        formComposerArg = 13; formDefaultsArg = 16; formModifierDefaultMask = 0x4;
+        rows = "bi5"; toggleRow = "b0";
+        graphicsLayerFloats = 5; graphicsLayerAlphaMask = 1 | 2 | 0x20 | 0x100 | 0x800 | 0x1000;
+        authOwner = "j17"; authRow = "j"; authOption = "i"; authEnum = "n70"; transportEnum = "f01";
+        transportPickerOwner = "qa1"; transportPicker = "f";
+        clipOwner = "ua7"; clip = "w"; borderOwner = "t18"; border = "k"; rectShapeOwner = "j17";
+        rectShape = "g"; roundedOwner = "ho5"; rounded = "b"; spOwner = "eg5"; sp = "f";
+
+        switchColorsOwner = ""; switchColorsFn = "";
+        fontWeight = "y92"; fontFamily = "t82";
+        textDecoration = "nn6"; textAlign = "gn6"; textStyle = "cq6"; text = "hp6"; colors = "hm4";
+        profile = "l73"; menu = "kh7"; menuRow = "q"; menuItems = "o";
+        session = "f"; sessionParams = 38; switcher = "h0"; switcherNoteArg = true;
+        quickSettings = "z"; quickSettingsBody = "y"; quickSettingsHost = "qb";
+    }}.build();
+
+    private static final Names[] ALL = {V1_6_1, V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
 
     public static Names detect(ClassLoader cl) {
         for (Names n : ALL) {
@@ -377,7 +422,7 @@ public final class Names {
                 crashWriter, crashWriterMethod, aboutReader, switchCallback, rowToggle,
                 themes, theme, themeChrome, conn, connSocket, connCancel, connSuspend, connSuspendFn,
                 transportFactory, socketTransport, formFields, formField, fieldRestart, rows, toggleRow,
-                authRow, authOption, authEnum, transportEnum, transportPickerOwner, transportPicker,
+                authOwner, authRow, authOption, authEnum, transportEnum, transportPickerOwner, transportPicker,
                 clipOwner, clip, borderOwner, border, rectShapeOwner, rectShape, roundedOwner, rounded,
                 spOwner, sp, switchColorsOwner, switchColorsFn, fontWeight, fontFamily, textDecoration,
                 textAlign, textStyle, text, colors, profile, menu, menuRow, menuItems, session, switcher,
@@ -387,6 +432,9 @@ public final class Names {
         String cctRequestUrlField = "p";
         int telemetrySwitchKind = 1;
         int telemetryRowKind = 7;
+
+        int formLabelArg = 0, formValueArg = 1, formOnChangeArg = 2, formModifierArg = 5,
+                formComposerArg = 6, formDefaultsArg = 8, formModifierDefaultMask = 0x40;
         int directKind, graphicsLayerFloats, graphicsLayerAlphaMask, sessionParams;
         boolean switcherNoteArg;
 
@@ -394,6 +442,7 @@ public final class Names {
             if (aboutReaderMethod == null || aboutReaderMethod.isEmpty()) {
                 throw new IllegalStateException("aboutReaderMethod required for " + version);
             }
+            if (authOwner == null || authOwner.isEmpty()) authOwner = formFields;
             return new Names(this);
         }
     }

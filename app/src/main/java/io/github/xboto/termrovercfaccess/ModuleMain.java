@@ -605,9 +605,17 @@ public class ModuleMain extends XposedModule {
             Class<?> modifier = Class.forName(n.modifier, false, cl);
             Class<?> colors = Class.forName(n.switchColors, false, cl);
             Class<?> composer = Class.forName(n.composer, false, cl);
-            Method sw = switchCls.getDeclaredMethod(
-                    "a", boolean.class, fn1, modifier, boolean.class, colors, composer, int.class, int.class);
+            Method sw;
+            try {
+                sw = switchCls.getDeclaredMethod(
+                        "a", boolean.class, fn1, modifier, boolean.class, colors, composer,
+                        int.class, int.class);
+            } catch (NoSuchMethodException e) {
+                sw = switchCls.getDeclaredMethod(
+                        "a", boolean.class, fn1, modifier, boolean.class, colors, composer, int.class);
+            }
             final int switchKind = n.telemetrySwitchKind;
+            final int defaultsIdx = sw.getParameterCount() - 1;
             Class<?> cb = Class.forName(n.switchCallback, false, cl);
             Field cbKind = cb.getDeclaredField("o");
             cbKind.setAccessible(true);
@@ -623,8 +631,9 @@ public class ModuleMain extends XposedModule {
                     args[1] = null;
                     args[3] = Boolean.FALSE;
 
-                    int i2 = args[7] instanceof Integer ? (Integer) args[7] : 0;
-                    args[7] = i2 & ~8;
+                    if (args[defaultsIdx] instanceof Integer) {
+                        args[defaultsIdx] = ((Integer) args[defaultsIdx]) & ~8;
+                    }
                     return chain.proceed(args);
                 }
                 return chain.proceed();
