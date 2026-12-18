@@ -192,9 +192,11 @@ final class CfFormUi {
                         n.switchColorsFn, long.class, long.class, long.class, long.class, long.class, long.class,
                         composerCls, int.class);
             }
-            Object semiBold = Class.forName(n.fontWeight, false, cl).getField("x").get(null);
+            Object semiBold = Class.forName(n.fontWeight, false, cl)
+                    .getField(n.fontWeightSemiBold).get(null);
             Method text = TextFn.find(cl, n);
-            Object modifierCompanion = Class.forName(n.modifierCompanion, false, cl).getField("a").get(null);
+            Object modifierCompanion = Class.forName(n.modifierCompanion, false, cl)
+                    .getField(n.modifierCompanionField).get(null);
             Method[] colors = new Method[6];
             String names = "bgefhi";
             for (int i = 0; i < names.length(); i++) {

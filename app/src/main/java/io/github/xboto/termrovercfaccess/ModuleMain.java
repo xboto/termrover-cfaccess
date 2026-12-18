@@ -179,7 +179,7 @@ public class ModuleMain extends XposedModule {
             Class<?> reader = Class.forName(n.metaReader, false, cl);
 
             Method s = null;
-            for (String name : new String[]{"S", "V", "W"}) {
+            for (String name : new String[]{"S", "V", "W", "l0"}) {
                 try {
                     Method cand = reader.getDeclaredMethod(name, String.class);
                     if (cand.getReturnType() == Boolean.class) {
@@ -190,7 +190,7 @@ public class ModuleMain extends XposedModule {
                 }
             }
             if (s == null) {
-                throw new NoSuchMethodException(n.metaReader + ".S|V|W(String)Boolean");
+                throw new NoSuchMethodException(n.metaReader + ".S|V|W|l0(String)Boolean");
             }
             final String hooked = s.getName();
             hook(s).intercept(chain -> {
@@ -558,9 +558,9 @@ public class ModuleMain extends XposedModule {
             final int switchKind = n.telemetrySwitchKind;
             Class<?> cb = Class.forName(n.switchCallback, false, cl);
             Method cbInvoke = cb.getDeclaredMethod("invoke", Object.class);
-            Field cbKind = cb.getDeclaredField("o");
+            Field cbKind = cb.getDeclaredField(n.telemetryKindField);
             cbKind.setAccessible(true);
-            Field cbState = cb.getDeclaredField("q");
+            Field cbState = cb.getDeclaredField(n.telemetrySwitchStateField);
             cbState.setAccessible(true);
             hook(cbInvoke).intercept(chain -> {
                 Object thiz = chain.getThisObject();
@@ -581,7 +581,7 @@ public class ModuleMain extends XposedModule {
             final int rowKindVal = n.telemetryRowKind;
             Class<?> row = Class.forName(n.rowToggle, false, cl);
             Method rowInvoke = row.getDeclaredMethod("invoke");
-            Field rowKind = row.getDeclaredField("o");
+            Field rowKind = row.getDeclaredField(n.telemetryKindField);
             rowKind.setAccessible(true);
             Field rowState = mutableStateField(row);
             hook(rowInvoke).intercept(chain -> {
@@ -617,7 +617,7 @@ public class ModuleMain extends XposedModule {
             final int switchKind = n.telemetrySwitchKind;
             final int defaultsIdx = sw.getParameterCount() - 1;
             Class<?> cb = Class.forName(n.switchCallback, false, cl);
-            Field cbKind = cb.getDeclaredField("o");
+            Field cbKind = cb.getDeclaredField(n.telemetryKindField);
             cbKind.setAccessible(true);
             hook(sw).intercept(chain -> {
                 Object onChange = chain.getArg(1);

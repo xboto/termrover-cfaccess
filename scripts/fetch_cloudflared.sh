@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VER=2026.12.0
-SHA=113022beb797eb4bb1fa4a32f451aac7ea013dbfad1a55ee22b59c424bf2d373
+VER=2026.12.2
+SHA=4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947
 DST="$(cd "$(dirname "$0")/.." && pwd)/app/src/main/jniLibs/arm64-v8a/libcloudflared.so"
 mkdir -p "$(dirname "$DST")"
 if [ -f "$DST" ] && [ "$(shasum -a 256 "$DST" | cut -d' ' -f1)" = "$SHA" ]; then

@@ -66,8 +66,8 @@ public final class CfHooks {
         modeUi.install(cl, n);
         try {
             Class<?> connCls = Class.forName(n.conn, false, cl);
-            Field fHost = connCls.getField("o");
-            Field fPort = connCls.getField("p");
+            Field fHost = connCls.getField(n.connHost);
+            Field fPort = connCls.getField(n.connPort);
             Field fSock = connCls.getField(n.connSocket);
             Field fCancel = connCls.getField(n.connCancel);
             Field fSuspend = connCls.getField(n.connSuspend);
@@ -75,18 +75,18 @@ public final class CfHooks {
             CancelFlags flags = new CancelFlags(fCancel, fSuspend);
 
             Class<?> suspendCls = Class.forName(n.connSuspendFn, false, cl);
-            Field fState = suspendCls.getDeclaredField("v");
+            Field fState = suspendCls.getDeclaredField(n.suspendStateField);
             fState.setAccessible(true);
-            Field fConn = suspendCls.getDeclaredField("w");
+            Field fConn = suspendCls.getDeclaredField(n.suspendConnField);
             fConn.setAccessible(true);
             Method invokeSuspend = suspendCls.getDeclaredMethod("invokeSuspend", Object.class);
 
             Class<?> factory = Class.forName(n.transportFactory, false, cl);
-            Field fKind = factory.getDeclaredField("o");
+            Field fKind = factory.getDeclaredField(n.factoryKindField);
             fKind.setAccessible(true);
-            Field fTimeout = factory.getDeclaredField("p");
+            Field fTimeout = factory.getDeclaredField(n.factoryTimeoutField);
             fTimeout.setAccessible(true);
-            Field fTarget = factory.getDeclaredField("q");
+            Field fTarget = factory.getDeclaredField(n.factoryTargetField);
             fTarget.setAccessible(true);
             Class<?> continuation = Class.forName(n.continuation, false, cl);
             Method create = factory.getDeclaredMethod("create", continuation);

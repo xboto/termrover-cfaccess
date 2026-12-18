@@ -32,17 +32,26 @@ public final class Names {
     public final String rowToggle;
     public final int telemetrySwitchKind;
     public final int telemetryRowKind;
+    public final String telemetryKindField;
+    public final String telemetrySwitchStateField;
 
     public final String themes;
     public final String theme;
     public final String themeChrome;
 
     public final String conn;
+    public final String connHost;
+    public final String connPort;
     public final String connSocket;
     public final String connCancel;
     public final String connSuspend;
     public final String connSuspendFn;
+    public final String suspendStateField;
+    public final String suspendConnField;
     public final String transportFactory;
+    public final String factoryKindField;
+    public final String factoryTimeoutField;
+    public final String factoryTargetField;
     public final int directKind;
     public final String socketTransport;
 
@@ -66,7 +75,11 @@ public final class Names {
     public final String authRow;
     public final String authOption;
     public final String authEnum;
+    public final String authKeyField;
+    public final String authTailscaleField;
     public final String transportEnum;
+    public final String transportSshField;
+    public final String transportMoshField;
     public final String transportPickerOwner;
     public final String transportPicker;
 
@@ -83,6 +96,8 @@ public final class Names {
     public final String switchColorsOwner;
     public final String switchColorsFn;
     public final String fontWeight;
+    public final String fontWeightSemiBold;
+    public final String modifierCompanionField;
     public final String fontFamily;
     public final String textDecoration;
     public final String textAlign;
@@ -120,10 +135,17 @@ public final class Names {
         switchCallback = b.switchCallback; rowToggle = b.rowToggle;
         telemetrySwitchKind = b.telemetrySwitchKind;
         telemetryRowKind = b.telemetryRowKind;
+        telemetryKindField = b.telemetryKindField;
+        telemetrySwitchStateField = b.telemetrySwitchStateField;
         themes = b.themes; theme = b.theme; themeChrome = b.themeChrome;
-        conn = b.conn; connSocket = b.connSocket; connCancel = b.connCancel;
+        conn = b.conn; connHost = b.connHost; connPort = b.connPort;
+        connSocket = b.connSocket; connCancel = b.connCancel;
         connSuspend = b.connSuspend; connSuspendFn = b.connSuspendFn;
-        transportFactory = b.transportFactory; directKind = b.directKind;
+        suspendStateField = b.suspendStateField; suspendConnField = b.suspendConnField;
+        transportFactory = b.transportFactory;
+        factoryKindField = b.factoryKindField; factoryTimeoutField = b.factoryTimeoutField;
+        factoryTargetField = b.factoryTargetField;
+        directKind = b.directKind;
         socketTransport = b.socketTransport;
         formFields = b.formFields; formField = b.formField; fieldRestart = b.fieldRestart;
         formLabelArg = b.formLabelArg; formValueArg = b.formValueArg;
@@ -134,12 +156,18 @@ public final class Names {
         graphicsLayerAlphaMask = b.graphicsLayerAlphaMask;
         authOwner = b.authOwner;
         authRow = b.authRow; authOption = b.authOption; authEnum = b.authEnum;
-        transportEnum = b.transportEnum; transportPickerOwner = b.transportPickerOwner;
+        authKeyField = b.authKeyField; authTailscaleField = b.authTailscaleField;
+        transportEnum = b.transportEnum;
+        transportSshField = b.transportSshField; transportMoshField = b.transportMoshField;
+        transportPickerOwner = b.transportPickerOwner;
         transportPicker = b.transportPicker;
         clipOwner = b.clipOwner; clip = b.clip; borderOwner = b.borderOwner; border = b.border;
         rectShapeOwner = b.rectShapeOwner; rectShape = b.rectShape; roundedOwner = b.roundedOwner;
         rounded = b.rounded; spOwner = b.spOwner; sp = b.sp; switchColorsOwner = b.switchColorsOwner;
-        switchColorsFn = b.switchColorsFn; fontWeight = b.fontWeight; fontFamily = b.fontFamily;
+        switchColorsFn = b.switchColorsFn; fontWeight = b.fontWeight;
+        fontWeightSemiBold = b.fontWeightSemiBold;
+        modifierCompanionField = b.modifierCompanionField;
+        fontFamily = b.fontFamily;
         textDecoration = b.textDecoration; textAlign = b.textAlign; textStyle = b.textStyle;
         text = b.text; colors = b.colors;
         profile = b.profile; menu = b.menu; menuRow = b.menuRow; menuItems = b.menuItems;
@@ -390,7 +418,45 @@ public final class Names {
         quickSettings = "z"; quickSettingsBody = "y"; quickSettingsHost = "qb";
     }}.build();
 
-    private static final Names[] ALL = {V1_6_1, V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1};
+    static final Names V1_7_0 = new Builder() {{
+        version = "1.7.0";
+        unit = "a8a"; fn0 = "hx2"; fn1 = "ix2"; modifier = "lx6"; modifierCompanion = "ix6";
+        composer = "w81"; switchColors = "um9"; shape = "n39"; continuation = "zd1";
+        metaReader = "iva"; sessionsReader = "jm6"; cctBackend = "s5"; cctUpload = "d";
+        cctRequest = "xy8"; cctRequestUrlField = "v"; cctResponse = "oz0";
+        crashWriter = "z97"; crashWriterMethod = "b";
+        aboutReader = "t29"; aboutReaderMethod = "e"; switchCallback = "wq"; rowToggle = "qq";
+        telemetrySwitchKind = 2; telemetryRowKind = 9;
+        themes = "xw9"; theme = "yp9"; themeChrome = "l11";
+        conn = "ge9"; connHost = "t"; connPort = "u";
+        connSocket = "J"; connCancel = "O"; connSuspend = "P"; connSuspendFn = "qc9";
+        suspendStateField = "A"; suspendConnField = "B";
+        transportFactory = "tr"; factoryKindField = "t"; factoryTimeoutField = "u";
+        factoryTargetField = "v"; directKind = -1; socketTransport = "z99";
+        formFields = "xs1"; formField = "C"; fieldRestart = "cs1";
+        formLabelArg = 3; formValueArg = 0; formOnChangeArg = 1; formModifierArg = 2;
+        formComposerArg = 13; formDefaultsArg = 16; formModifierDefaultMask = 0x4;
+        rows = "sb7"; toggleRow = "i0";
+        graphicsLayerFloats = 5; graphicsLayerAlphaMask = 1 | 2 | 0x20 | 0x100 | 0x800 | 0x1000;
+        authOwner = "pg1"; authRow = "b"; authOption = "a"; authEnum = "na0"; transportEnum = "oa1";
+        authKeyField = "u"; authTailscaleField = "v";
+        transportSshField = "u"; transportMoshField = "v";
+        transportPickerOwner = "p5a"; transportPicker = "d";
+        clipOwner = "ila"; clip = "m"; borderOwner = "zk1"; border = "f"; rectShapeOwner = "xg7";
+        rectShape = "C"; roundedOwner = "km8"; rounded = "b"; spOwner = "u97"; sp = "n";
+        switchColorsOwner = ""; switchColorsFn = "";
+        fontWeight = "it2"; fontWeightSemiBold = "w"; modifierCompanionField = "t";
+        fontFamily = "ds2";
+        textDecoration = "yt9"; textAlign = "rt9"; textStyle = "nw9"; text = "sv9"; colors = "ef7";
+        profile = "ks3"; menu = "lt5"; menuRow = "D"; menuItems = "B";
+        session = "j"; sessionParams = 38; switcher = "o0"; switcherNoteArg = true;
+        quickSettings = "E"; quickSettingsBody = "D"; quickSettingsHost = "mc";
+        telemetryKindField = "t"; telemetrySwitchStateField = "v";
+    }}.build();
+
+    private static final Names[] ALL = {
+            V1_7_0, V1_6_1, V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1
+    };
 
     public static Names detect(ClassLoader cl) {
         for (Names n : ALL) {
@@ -405,7 +471,8 @@ public final class Names {
             Field a = unit.getField("a");
             if (!Modifier.isStatic(a.getModifiers()) || a.getType() != unit) return false;
             Class<?> conn = Class.forName(n.conn, false, cl);
-            if (conn.getField("o").getType() != String.class) return false;
+            if (conn.getField(n.connHost).getType() != String.class) return false;
+            if (conn.getField(n.connPort).getType() != int.class) return false;
             if (conn.getField(n.connSocket).getType() != Socket.class) return false;
             if (conn.getField(n.connCancel).getType() != boolean.class) return false;
             Class.forName(n.socketTransport, false, cl).getConstructor(Socket.class);
@@ -430,6 +497,23 @@ public final class Names {
 
         String aboutReaderMethod = "d";
         String cctRequestUrlField = "p";
+
+        String connHost = "o";
+        String connPort = "p";
+        String suspendStateField = "v";
+        String suspendConnField = "w";
+        String factoryKindField = "o";
+        String factoryTimeoutField = "p";
+        String factoryTargetField = "q";
+
+        String transportSshField = "p";
+        String transportMoshField = "q";
+        String authKeyField = "p";
+        String authTailscaleField = "q";
+        String modifierCompanionField = "a";
+        String fontWeightSemiBold = "x";
+        String telemetryKindField = "o";
+        String telemetrySwitchStateField = "q";
         int telemetrySwitchKind = 1;
         int telemetryRowKind = 7;
 

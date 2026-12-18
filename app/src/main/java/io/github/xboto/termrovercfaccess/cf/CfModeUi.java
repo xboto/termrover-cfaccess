@@ -67,8 +67,8 @@ final class CfModeUi {
             fn0 = Class.forName(n.fn0, false, cl);
             unit = Class.forName(n.unit, false, cl).getField("a").get(null);
             Class<?> transportCls = Class.forName(n.transportEnum, false, cl);
-            sshT = staticField(transportCls, "p");
-            moshT = staticField(transportCls, "q");
+            sshT = staticField(transportCls, n.transportSshField);
+            moshT = staticField(transportCls, n.transportMoshField);
             Class<?> profile = Class.forName(n.profile, false, cl);
             profileHost = profile.getDeclaredField("c");
             profileHost.setAccessible(true);
@@ -290,8 +290,8 @@ final class CfModeUi {
             Class<?> composerCls = Class.forName(n.composer, false, cl);
             Class<?> authOwnerCls = Class.forName(n.authOwner, false, cl);
             Class<?> authCls = Class.forName(n.authEnum, false, cl);
-            authKey = staticField(authCls, "p");
-            authTailscale = staticField(authCls, "q");
+            authKey = staticField(authCls, n.authKeyField);
+            authTailscale = staticField(authCls, n.authTailscaleField);
             Class<?> transportCls = sshT.getClass();
             Method authRow = authOwnerCls.getDeclaredMethod(n.authRow, authCls, fn1Cls, composerCls, int.class);
             Method authOpt = authOwnerCls.getDeclaredMethod(n.authOption, String.class, authCls, authCls, fn1Cls, composerCls, int.class);
