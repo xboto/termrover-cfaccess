@@ -454,8 +454,44 @@ public final class Names {
         telemetryKindField = "t"; telemetrySwitchStateField = "v";
     }}.build();
 
+    static final Names V1_7_1 = new Builder() {{
+        version = "1.7.1";
+        unit = "g8a"; fn0 = "ex2"; fn1 = "fx2"; modifier = "ox6"; modifierCompanion = "lx6";
+        composer = "u81"; switchColors = "ym9"; shape = "r39"; continuation = "xd1";
+        metaReader = "mva"; sessionsReader = "hm6"; cctBackend = "r5"; cctUpload = "c";
+        cctRequest = "cz8"; cctRequestUrlField = "v"; cctResponse = "mz0";
+        crashWriter = "z97"; crashWriterMethod = "b";
+        aboutReader = "x29"; aboutReaderMethod = "e"; switchCallback = "wq"; rowToggle = "qq";
+        telemetrySwitchKind = 2; telemetryRowKind = 9;
+        themes = "cx9"; theme = "cq9"; themeChrome = "j11";
+        conn = "ke9"; connHost = "t"; connPort = "u";
+        connSocket = "J"; connCancel = "O"; connSuspend = "P"; connSuspendFn = "uc9";
+        suspendStateField = "A"; suspendConnField = "B";
+        transportFactory = "tr"; factoryKindField = "t"; factoryTimeoutField = "u";
+        factoryTargetField = "v"; directKind = -1; socketTransport = "ca9";
+        formFields = "vs1"; formField = "C"; fieldRestart = "as1";
+        formLabelArg = 3; formValueArg = 0; formOnChangeArg = 1; formModifierArg = 2;
+        formComposerArg = 13; formDefaultsArg = 16; formModifierDefaultMask = 0x4;
+        rows = "tb7"; toggleRow = "h0";
+        graphicsLayerFloats = 5; graphicsLayerAlphaMask = 1 | 2 | 0x20 | 0x100 | 0x800 | 0x1000;
+        authOwner = "xk1"; authRow = "c"; authOption = "b"; authEnum = "la0"; transportEnum = "ma1";
+        authKeyField = "u"; authTailscaleField = "v";
+        transportSshField = "u"; transportMoshField = "v";
+        transportPickerOwner = "kaa"; transportPicker = "d";
+        clipOwner = "ppa"; clip = "m"; borderOwner = "bm1"; border = "e"; rectShapeOwner = "nt8";
+        rectShape = "B"; roundedOwner = "nm8"; rounded = "b"; spOwner = "w97"; sp = "r";
+        switchColorsOwner = ""; switchColorsFn = "";
+        fontWeight = "ft2"; fontWeightSemiBold = "w"; modifierCompanionField = "t";
+        fontFamily = "as2";
+        textDecoration = "cu9"; textAlign = "vt9"; textStyle = "rw9"; text = "vv9"; colors = "if7";
+        profile = "gs3"; menu = "lt5"; menuRow = "D"; menuItems = "B";
+        session = "j"; sessionParams = 38; switcher = "n0"; switcherNoteArg = true;
+        quickSettings = "D"; quickSettingsBody = "C"; quickSettingsHost = "lc";
+        telemetryKindField = "t"; telemetrySwitchStateField = "v";
+    }}.build();
+
     private static final Names[] ALL = {
-            V1_7_0, V1_6_1, V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1
+            V1_7_1, V1_7_0, V1_6_1, V1_6_0, V1_5_3, V1_5_2, V1_5_1, V1_5_0, V1_4_2, V1_4_1, V1_4_0, V1_3_1
     };
 
     public static Names detect(ClassLoader cl) {

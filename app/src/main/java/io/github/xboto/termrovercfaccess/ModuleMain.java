@@ -179,7 +179,7 @@ public class ModuleMain extends XposedModule {
             Class<?> reader = Class.forName(n.metaReader, false, cl);
 
             Method s = null;
-            for (String name : new String[]{"S", "V", "W", "l0"}) {
+            for (String name : new String[]{"S", "V", "W", "l0", "s0"}) {
                 try {
                     Method cand = reader.getDeclaredMethod(name, String.class);
                     if (cand.getReturnType() == Boolean.class) {
@@ -190,7 +190,7 @@ public class ModuleMain extends XposedModule {
                 }
             }
             if (s == null) {
-                throw new NoSuchMethodException(n.metaReader + ".S|V|W|l0(String)Boolean");
+                throw new NoSuchMethodException(n.metaReader + ".S|V|W|l0|s0(String)Boolean");
             }
             final String hooked = s.getName();
             hook(s).intercept(chain -> {
